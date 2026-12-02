@@ -1,0 +1,11 @@
+{
+  "platformName": "iOS",
+  "appium:automationName": "XCUITest",
+  "appium:udid": "<your iPhone's UDID>",
+  "appium:bundleId": "com.skylightframe.mobile.staging",
+  "appium:xcodeOrgId": "<your Team ID>",
+  "appium:xcodeSigningId": "Apple Development",
+  "appium:updatedWDABundleId": "com.<your team id, lowercase>.WebDriverAgentRunner",
+  "appium:wdaLaunchTimeout": 120000,
+  "appium:newCommandTimeout": 3600
+}
