@@ -128,6 +128,57 @@ under [Things this app does](#things-this-app-does-that-the-tests-work-around).
 To look at the app's screens and find element names, use **Appium Inspector** with
 the settings in `inspector-capabilities.json` (fill in your UDID and Team ID).
 
+## Android (not yet verified)
+
+The same specs can target Android by setting `PLATFORM=android`. **This has not
+been run against the Android build yet.** Every Android locator is a best guess
+based on how React Native usually exposes elements, and each one needs to be
+confirmed in Appium Inspector (`inspector-capabilities.android.json`) first:
+
+| React Native | iOS shows it as | Android usually shows it as | Android locator used |
+|---|---|---|---|
+| Visible text | `name` / `label` | `text` | `android.text('Sign in')` |
+| `testID` | `name` (accessibility id) | `resource-id` | `android.id('home-feature-meals')` |
+| `accessibilityLabel` | `name` | `content-desc` | `android.desc('close')` |
+
+**What runs on Android:** login, the subscriber test, and the paywall steps that
+check gating, the plans, restore and closing.
+
+**What is skipped on Android** (shown as *pending*): reading and checking the
+prices, and everything from Subscribe to Stripe checkout. Those depend on iOS
+behaviour (plan cards merged into one accessibility name, the iOS
+`checkout.stripe.com` prompt, Safari). On Android the purchase may open in a
+Chrome Custom Tab or go through Google Play Billing. Check which before writing
+those steps.
+
+1. **Install the Android driver** and make sure `adb` is on your `PATH`
+   (it's in `~/Library/Android/sdk/platform-tools`):
+   ```bash
+   appium driver install uiautomator2
+   ```
+2. **Install Skylight Staging** on the phone or emulator from App Tester, then
+   find its package name:
+   ```bash
+   adb shell pm list packages | grep -i skylight
+   ```
+3. **Set the variables and run** (with `appium` running in another terminal):
+   ```bash
+   export ANDROID_APP_ID='<package name from step 2>'
+   ```
+   ```bash
+   npm run test:android
+   ```
+   To run one file: `PLATFORM=android npm run test:login`.
+
+| Variable | What it is |
+|---|---|
+| `PLATFORM` | `android` to test Android; leave unset for iPhone |
+| `ANDROID_APP_ID` | Skylight Staging's package name (required on Android) |
+| `ANDROID_APP_ACTIVITY` | optional: the launch screen, if Appium can't find it |
+| `DEVICE_UDID` | optional on Android: which device, if `adb devices` lists more than one |
+
+Account variables are the same as on iOS.
+
 ## How the files fit together
 
 ```
@@ -147,6 +198,7 @@ test/
     stripe-checkout.page.js       Stripe checkout web page (after Subscribe)
     account.page.js               account settings + Log Out
   helpers/
+    platform.js                   iOS or Android: locator maps, app id, scrolling
     app.js                        flows across screens: restart, log out, log in
     system-prompt.js              iOS system prompts (e.g. "wants to use checkout.stripe.com")
     wait.js                       appears() / disappears() waiting helpers

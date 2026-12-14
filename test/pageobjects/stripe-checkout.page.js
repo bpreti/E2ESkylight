@@ -7,6 +7,9 @@
 //   "Pay another way"
 // The tests only read the page, then leave with Cancel. On staging, Stripe runs
 // in Sandbox (test) mode, which the tests check before anything else.
+//
+// iOS ONLY for now: the Android purchase flow hasn't been checked yet, so the
+// steps that use this page are skipped on Android (see meals-paywall.spec.js).
 import { disappears } from '../helpers/wait.js';
 
 const P = '-ios predicate string:';

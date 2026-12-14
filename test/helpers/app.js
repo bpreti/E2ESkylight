@@ -7,13 +7,14 @@ import AssistantUpsell from '../pageobjects/assistant-upsell.page.js';
 import AccountPage from '../pageobjects/account.page.js';
 import { appears } from './wait.js';
 import { requireAccount } from './test-account.js';
-
-const BUNDLE_ID = 'com.skylightframe.mobile.staging';
+import { isAndroid, appId } from './platform.js';
 
 /** Close and reopen the app, so it starts on its first screen. */
 export async function restartApp() {
-  await browser.execute('mobile: terminateApp', { bundleId: BUNDLE_ID });
-  await browser.execute('mobile: activateApp', { bundleId: BUNDLE_ID });
+  // Same commands on both platforms; only the name of the id argument differs.
+  const id = isAndroid() ? { appId: appId() } : { bundleId: appId() };
+  await browser.execute('mobile: terminateApp', id);
+  await browser.execute('mobile: activateApp', id);
 }
 
 /**
