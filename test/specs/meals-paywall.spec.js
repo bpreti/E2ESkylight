@@ -13,6 +13,14 @@ import StripeCheckout from '../pageobjects/stripe-checkout.page.js';
 import { logOutIfLoggedIn, logIn } from '../helpers/app.js';
 import { waitForSystemPrompt, tapSystemPromptButton } from '../helpers/system-prompt.js';
 import { testAccount } from '../helpers/test-account.js';
+import { isAndroid } from '../helpers/platform.js';
+
+// Steps that only run on iOS for now. On Android they show as "pending":
+//   - reading prices relies on how iOS names the plan cards
+//   - Subscribe -> Stripe checkout relies on an iOS system prompt and Safari;
+//     the Android purchase flow (Stripe in a Custom Tab, or Google Play Billing)
+//     hasn't been checked yet.
+const itIOS = isAndroid() ? it.skip : it;
 
 // The prices we expect (US). If pricing changes ON PURPOSE, update
 // these. If they change by accident, this test should catch it.
@@ -39,14 +47,14 @@ describe('Meals paywall (free account)', () => {
     await expect(PlusPaywall.closeButton).toBeDisplayed();
   });
 
-  it('offers the expected Yearly and Monthly prices', async () => {
+  itIOS('offers the expected Yearly and Monthly prices', async () => {
     const prices = await PlusPaywall.readPrices();
     expect(prices.monthly.price).toBe(EXPECTED.monthly);
     expect(prices.yearly.price).toBe(EXPECTED.yearly);
     expect(prices.yearly.mostPopular).toBe(true);
   });
 
-  it('shows prices that add up (crossed-out price, % saved, per-week claim)', async () => {
+  itIOS('shows prices that add up (crossed-out price, % saved, per-week claim)', async () => {
     const { yearly, monthly, weeklyLessThan } = await PlusPaywall.readPrices();
 
     // The crossed-out yearly price is 12 months at the monthly price.
@@ -74,7 +82,7 @@ describe('Meals paywall (free account)', () => {
   // ----- Subscribe -> Stripe checkout -----
   // Yearly is the plan selected by default, so checkout should be for the yearly price.
 
-  it('tapping Subscribe asks to open Stripe checkout', async () => {
+  itIOS('tapping Subscribe asks to open Stripe checkout', async () => {
     await PlusPaywall.subscribeButton.click();
     const prompt = await waitForSystemPrompt(15000);
     expect(prompt).not.toBeNull();
@@ -83,7 +91,7 @@ describe('Meals paywall (free account)', () => {
     expect(prompt.buttons).toEqual(['Cancel', 'Continue']);
   });
 
-  it('Continue opens Stripe checkout in Sandbox (test) mode', async () => {
+  itIOS('Continue opens Stripe checkout in Sandbox (test) mode', async () => {
     await tapSystemPromptButton('Continue');
     await expect(StripeCheckout.amount).toBeDisplayed({ wait: 30000 });
     expect(await StripeCheckout.site()).toBe('checkout.stripe.com');
@@ -92,14 +100,14 @@ describe('Meals paywall (free account)', () => {
     await expect(StripeCheckout.sandboxBadge).toBeDisplayed();
   });
 
-  it('checkout charges the yearly price shown on the paywall', async () => {
+  itIOS('checkout charges the yearly price shown on the paywall', async () => {
     const checkoutPrice = await StripeCheckout.price();
     expect(checkoutPrice).toBe(EXPECTED.yearly);
     await expect(StripeCheckout.billingPeriod).toHaveAttribute('name', 'per year');
     await expect(StripeCheckout.productTitle).toBeDisplayed();
   });
 
-  it("checkout shows Skylight's Terms of Service and Privacy Policy", async () => {
+  itIOS("checkout shows Skylight's Terms of Service and Privacy Policy", async () => {
     await expect(StripeCheckout.termsOfServiceLink).toBeDisplayed();
     await expect(StripeCheckout.privacyPolicyLink).toBeDisplayed();
     // The "I agree" box is shown and starts unticked. The test never ticks it.
@@ -107,7 +115,7 @@ describe('Meals paywall (free account)', () => {
     await expect(StripeCheckout.agreeCheckbox).toHaveAttribute('value', '0');
   });
 
-  it('cancelling checkout returns to the paywall', async () => {
+  itIOS('cancelling checkout returns to the paywall', async () => {
     expect(await StripeCheckout.cancel()).toBe(true);
     await expect(PlusPaywall.subscribeButton).toBeDisplayed();
   });

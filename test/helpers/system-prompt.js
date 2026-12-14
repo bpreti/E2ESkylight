@@ -1,6 +1,9 @@
 // iOS system prompts (drawn by iOS, not the app), e.g.
 //   "Skylight Staging" Wants to Use "checkout.stripe.com" to Sign In   [Cancel] [Continue]
 // They aren't in the app's element tree, so Appium's alert commands are used instead.
+//
+// iOS ONLY. Android has no equivalent prompt before checkout, so the Android run
+// skips the steps that use these helpers (see meals-paywall.spec.js).
 
 /**
  * Wait up to `timeout` ms for a system prompt. Returns { text, buttons } or null.

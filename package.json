@@ -6,7 +6,8 @@
     "test": "wdio run wdio.conf.js",
     "test:login": "wdio run wdio.conf.js --spec test/specs/login.spec.js",
     "test:paywall": "wdio run wdio.conf.js --spec test/specs/meals-paywall.spec.js",
-    "test:subscriber": "wdio run wdio.conf.js --spec test/specs/subscriber-meals.spec.js"
+    "test:subscriber": "wdio run wdio.conf.js --spec test/specs/subscriber-meals.spec.js",
+    "test:android": "PLATFORM=android wdio run wdio.conf.js"
   },
   "devDependencies": {
     "@wdio/cli": "^10.2.0",

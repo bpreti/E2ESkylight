@@ -2,25 +2,38 @@
 // home screen. (A free account gets the Plus paywall instead.)
 //
 // Read-only in the tests: they never tap "+" or a meal slot, so no meals are added.
+// Android locators are unverified: see test/helpers/platform.js.
+import { selectors, android, isAndroid } from '../helpers/platform.js';
+
 const P = '-ios predicate string:';
-const SEL = {
-  backButton: '~header-back',
-  todayButton: `${P}type == "XCUIElementTypeButton" AND name == "Today"`,
-  filterButton: `${P}type == "XCUIElementTypeOther" AND name == "Filter"`,
-  recipesButton: `${P}type == "XCUIElementTypeOther" AND name == "Recipes"`,
-};
+const sel = selectors({
+  ios: {
+    backButton: '~header-back',
+    todayButton: `${P}type == "XCUIElementTypeButton" AND name == "Today"`,
+    filterButton: `${P}type == "XCUIElementTypeOther" AND name == "Filter"`,
+    recipesButton: `${P}type == "XCUIElementTypeOther" AND name == "Recipes"`,
+  },
+  android: {
+    backButton: android.id('header-back'),
+    todayButton: android.text('Today'),
+    filterButton: android.text('Filter'),
+    recipesButton: android.text('Recipes'),
+  },
+});
 
 class MealsPage {
-  get backButton() { return $(SEL.backButton); }
-  get todayButton() { return $(SEL.todayButton); }
-  get filterButton() { return $(SEL.filterButton); }
-  get recipesButton() { return $(SEL.recipesButton); }
+  get backButton() { return $(sel('backButton')); }
+  get todayButton() { return $(sel('todayButton')); }
+  get filterButton() { return $(sel('filterButton')); }
+  get recipesButton() { return $(sel('recipesButton')); }
 
   /**
    * A meal section's heading on screen, e.g. "Breakfast". The planner is a long
-   * list of days and also holds off-screen days, so this only matches visible ones.
+   * list of days and also holds off-screen days, so on iOS this only matches
+   * visible ones. (UiAutomator2 only reports on-screen elements anyway.)
    */
   mealSection(name) {
+    if (isAndroid()) return $(android.text(name));
     return $(`${P}type == "XCUIElementTypeStaticText" AND name == ${JSON.stringify(name)} AND visible == 1`);
   }
 }
